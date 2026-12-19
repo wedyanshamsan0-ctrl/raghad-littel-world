@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raghad's Little World</title>
+
+    <style>
+        body {
+            background-color: #fff5fa;
+            background-image:
+                linear-gradient(90deg, #ffb6d555 50%, transparent 50%),
+                linear-gradient(#ffb6d555 50%, transparent 50%);
+            background-size: 30px 30px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            color: #d64d85;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 60px auto;
+            width: 85%;
+            max-width: 350px;
+            box-sizing: border-box;
+            border-radius: 25px;
+            border: 3px solid #ffb6d5;
+            box-shadow: 0 8px 30px #e6a4bd80;
+        }
+
+        button {
+            background: #ff8eb8;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e86198;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        input, textarea {
+            width: 85%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #ffb6d5;
+            border-radius: 15px;
+            background-color: #fff5fa;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUjmaDJM6nnQ_RBDoC4jjcwSInIpSKesWMVBaUogBtPA&amp;s=10"
+             alt="Hello Kitty"
+             width="160">
+
+        <h1>🎀 Raghad's Little World 🎀</h1>
+
+        <p>Welcome to Raghad's cute world!</p>
+        <p>૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა</p>
+
+        <button onclick="openLetter()">
+            Send Raghad a letter 💌
+        </button>
+
+        <div id="letter" style="display: none; margin-top: 20px;">
+
+            <h3>Dear Raghad ♡</h3>
+
+            <input type="text" id="name" maxlength="50"
+                   placeholder="Your name">
+
+            <textarea id="message" maxlength="2000"
+                      placeholder="Write your sweet message..."></textarea>
+
+            <button id="sendButton" onclick="sendLetter()">
+                Send with love ♡
+            </button>
+
+            <p id="status"></p>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const db = window.supabase.createClient(
+            "https://ripmlhyffccslnkftuzr.supabase.co",
+            "sb_publishable_3vnKwaGiqyVrFFs7zca8Lg_kl7ZzHUD"
+        );
+
+        function openLetter() {
+            document.getElementById("letter").style.display = "block";
+        }
+
+        async function sendLetter() {
+
+            let name = document.getElementById("name").value.trim();
+            let message = document.getElementById("message").value.trim();
+            let status = document.getElementById("status");
+            let button = document.getElementById("sendButton");
+
+            if (!name || !message) {
+                status.textContent = "Please fill in both fields ♡";
+                return;
+            }
+
+            status.textContent = "Sending...";
+            button.disabled = true;
+
+            try {
+                const { error } = await db.from("letters").insert({
+                    sender: name,
+                    message: message
+                });
+
+                if (error) throw error;
+
+                status.textContent = "Your letter has been sent! 🎀";
+
+                document.getElementById("name").value = "";
+                document.getElementById("message").value = "";
+
+            } catch (error) {
+                status.textContent = "Something went wrong!";
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+    </script>
+
+</body>
+</html>

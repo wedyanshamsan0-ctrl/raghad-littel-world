@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raghad's Inbox</title>
+
+    <style>
+        body {
+            background-color: #fff5fa;
+            background-image:
+                linear-gradient(90deg, #ffb6d555 50%, transparent 50%),
+                linear-gradient(#ffb6d555 50%, transparent 50%);
+            background-size: 30px 30px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            color: #d64d85;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 40px auto;
+            width: 85%;
+            max-width: 350px;
+            box-sizing: border-box;
+            border-radius: 25px;
+            border: 3px solid #ffb6d5;
+            box-shadow: 0 8px 30px #e6a4bd80;
+        }
+
+        input {
+            width: 85%;
+            padding: 12px;
+            margin: 7px 0;
+            border: 2px solid #ffb6d5;
+            border-radius: 15px;
+            background: #fff5fa;
+        }
+
+        button {
+            background: #ff8eb8;
+            color: white;
+            padding: 12px 20px;
+            margin: 7px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e86198;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+        }
+
+        .letter {
+            background: #fff0f6;
+            border: 2px dashed #ffb6d5;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .letter h3 {
+            color: #d64d85;
+        }
+
+        .letter p {
+            color: #854361;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUjmaDJM6nnQ_RBDoC4jjcwSInIpSKesWMVBaUogBtPA&amp;s=10"
+             width="150"
+             alt="Hello Kitty">
+
+        <h1>🎀 Raghad's Inbox 🎀</h1>
+
+        <p>Welcome to your little world ♡</p>
+
+        <div id="login">
+
+            <input type="email"
+                   id="email"
+                   placeholder="Your email">
+
+            <input type="password"
+                   id="password"
+                   placeholder="Your password">
+
+            <button id="loginButton" onclick="signIn()">
+                Open my letters 💌
+            </button>
+
+        </div>
+
+        <p id="status"></p>
+
+        <div id="inbox" hidden>
+
+            <h2>My sweet letters 💗</h2>
+
+            <button onclick="loadLetters()">
+                Refresh ♡
+            </button>
+
+            <button onclick="logout()">
+                Log out
+            </button>
+
+            <div id="letters"></div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const db = window.supabase.createClient(
+            "https://ripmlhyffccslnkftuzr.supabase.co",
+            "sb_publishable_3vnKwaGiqyVrFFs7zca8Lg_kl7ZzHUD",
+            { auth: { persistSession: false } }
+        );
+
+        async function signIn() {
+
+            let button = document.getElementById("loginButton");
+            let status = document.getElementById("status");
+
+            button.disabled = true;
+            status.textContent = "Opening your inbox...";
+
+            try {
+
+                const { error } = await db.auth.signInWithPassword({
+                    email: document.getElementById("email").value.trim(),
+                    password: document.getElementById("password").value
+                });
+
+                if (error) throw error;
+
+                document.getElementById("password").value = "";
+                document.getElementById("login").hidden = true;
+                document.getElementById("inbox").hidden = false;
+
+                await loadLetters();
+
+            } catch (error) {
+                status.textContent = "Unable to sign in. Check your email and password.";
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function loadLetters() {
+
+            const { data, error } = await db
+                .from("letters")
+                .select("sender, message, created_at")
+                .order("created_at", { ascending: false })
+                .limit(100);
+
+            if (error) {
+                document.getElementById("status").textContent =
+                    "Unable to load letters!";
+                return;
+            }
+
+            document.getElementById("status").textContent =
+                data.length + " letters 💌";
+
+            let container = document.getElementById("letters");
+            container.replaceChildren();
+
+            for (const letter of data) {
+
+                let card = document.createElement("div");
+                card.className = "letter";
+
+                let sender = document.createElement("h3");
+                sender.textContent = "From: " + letter.sender;
+
+                let message = document.createElement("p");
+                message.textContent = letter.message;
+
+                let date = document.createElement("small");
+                date.textContent = new Date(letter.created_at).toLocaleString();
+
+                card.append(sender, message, date);
+                container.appendChild(card);
+            }
+        }
+
+        async function logout() {
+
+            await db.auth.signOut({ scope: "local" });
+
+            document.getElementById("letters").replaceChildren();
+
+            document.getElementById("inbox").hidden = true;
+            document.getElementById("login").hidden = false;
+
+            document.getElementById("status").textContent = "";
+        }
+
+    </script>
+
+</body>
+</html>
